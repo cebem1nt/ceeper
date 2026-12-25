@@ -22,5 +22,6 @@ int main(int argc, char** argv)
     }
 
     auto frontend = CLI(ceeper);
+    ceeper.trigger_event("init");
     return frontend.main(argc, argv);
 }
