@@ -2276,7 +2276,9 @@ public:
   void add_subparser(std::vector<std::string> aliases, ArgumentParser &parser) {
     add_subparser(parser);
     auto subparser_it = m_subparsers.back();
-    subparser_it.get().m_description += std::format(" [aliases: {}]", aliases);
+
+    if (aliases.size() > 0)
+      subparser_it.get().m_description += std::format(" [aliases: {}]", aliases);
 
     for (const auto& alias : aliases) {
       auto& ap = m_subparsers_alias.emplace_back(

@@ -21,10 +21,6 @@ GitManager::GitManager(Ceeper& ceeper):
 
 void GitManager::subscribe() 
 {
-#ifdef DEBUG
-    std::println("subscribe");
-#endif
-
     if (!fs::exists(git_dir_)) {
         auto create = input(
             "No repo in storage dir found, would you like to create one? [Y/n] ");
@@ -47,10 +43,6 @@ std::string GitManager::git_run(const std::string& in)
     std::array<char, 512> buf;
     std::string out;
 
-#ifdef DEBUG
-    std::println("git_run: {}", cmd);
-#endif
-
     FILE* pipe = popen(cmd.c_str(), "r");
 
     while (fgets(buf.data(), buf.size(), pipe)) {
@@ -69,13 +61,13 @@ void GitManager::push()
         std::println("Syncronizing...");
         git("add -A");
         git("commit -m 'sync {}'", utc_now());
-        git("push --force");
+        git("push -q --force");
     }
 }
 
 void GitManager::pull() 
 {
-    git("pull");
+    git("pull -q");
 }
 
 void GitManager::init_repo() 

@@ -608,6 +608,11 @@ int CLI::handle_args(argparse::ArgumentParser& p)
                  : add_triplet(tag, s->getb("-s"));
     }
 
+    if (auto* s = p.get_subparser({"gen"})) {
+        auto tag = s->get("tag");
+        return gen_and_add_triplet(tag, s->geti("-l"), s->getb("-nl"), s->getb("-ns"), s->getb("-p"));
+    }
+
     if (auto* s = p.get_subparser({"get", "g"})) {
         return get_triplet(s->get("tag"), s->getb("-l"), s->getb("-p"));
     }
@@ -643,13 +648,22 @@ int CLI::main(int argc, char** argv)
     auto add_p = argparse::ArgumentParser("add");
     add_p.add_description("add a new triplet with given TAG");
     add_p.add_argument("tag").metavar("TAG") .help("tag for new triplet");
-    add_p.add_argument("-s", "--show")       .help("do not hide passwords").flag();
+    add_p.add_argument("-s",  "--show")      .help("do not hide passwords").flag();
     add_p.add_argument("-g",  "--gen")       .help("generate a password, copy, and store it with tag").flag();
     add_p.add_argument("-nl", "--no-letters").help("generate a password without any letters.").flag();
     add_p.add_argument("-ns", "--no-symbols").help("generate a password without any special symbols.").flag();
-    add_p.add_argument("-p", "--print")      .help("print to stdout instead of copying").flag();
+    add_p.add_argument("-p",  "--print")     .help("print to stdout instead of copying").flag();
     add_p.add_argument("-l",  "--length")    .help("length for newly generated password").nargs(nargs::optional).scan<'i', int>().default_value(16);
     p.add_subparser({"a"}, add_p);
+
+    auto gen_p = argparse::ArgumentParser("gen");
+    gen_p.add_description("add a new triplet with given TAG and generated password (same as add -g)");
+    gen_p.add_argument("tag").metavar("TAG") .help("tag for new triplet");
+    gen_p.add_argument("-nl", "--no-letters").help("generate a password without any letters.").flag();
+    gen_p.add_argument("-ns", "--no-symbols").help("generate a password without any special symbols.").flag();
+    gen_p.add_argument("-p",  "--print")     .help("print to stdout instead of copying").flag();
+    gen_p.add_argument("-l",  "--length")    .help("length for newly generated password").nargs(nargs::optional).scan<'i', int>().default_value(16);
+    p.add_subparser({}, gen_p);
 
     auto get_p = argparse::ArgumentParser("get");
     get_p.add_description("get password by TAG");
@@ -692,7 +706,7 @@ int CLI::main(int argc, char** argv)
     p.add_argument("-a", "--absolute")    .help("treat locker paths as non relative to storage dir").flag();
     p.add_argument("-p", "--print")       .help("print to stdout instead of copying").flag();
 
-    p.add_argument("-g",  "--gen")        .help("generate a password, copy, and store it with tag").flag();
+    p.add_argument("-g",  "--gen")        .help("generate a password, and paste it").flag();
     p.add_argument("-nl", "--no-letters") .help("generate a password without any letters.").flag();
     p.add_argument("-ns", "--no-symbols") .help("generate a password without any special symbols.").flag();
     p.add_argument("-l",  "--length")     .help("length for newly generated password").nargs(nargs::optional).scan<'i', int>().default_value(16);
